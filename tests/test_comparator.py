@@ -72,3 +72,89 @@ class TestCompareArrays:
 
     def test_empty_arrays(self):
         assert compare_values([], [], "array") is True
+
+
+from comparator import majority_vote
+from models import ModelFieldResult, Vote, FieldResult
+
+
+class TestMajorityVote:
+    def test_unanimous_string(self):
+        votes = {
+            "model-a": ModelFieldResult(value="Müller GmbH", quote="q1"),
+            "model-b": ModelFieldResult(value="Müller GmbH", quote="q2"),
+            "model-c": ModelFieldResult(value="Müller GmbH", quote="q3"),
+        }
+        result = majority_vote(votes, "string")
+        assert result.value == "Müller GmbH"
+        assert result.confidence == "high"
+        assert result.agreement == "3/3"
+
+    def test_majority_with_one_dissent(self):
+        votes = {
+            "a": ModelFieldResult(value=50000, quote="q1"),
+            "b": ModelFieldResult(value=50000, quote="q2"),
+            "c": ModelFieldResult(value=50000, quote="q3"),
+            "d": ModelFieldResult(value=55000, quote="q4"),
+            "e": ModelFieldResult(value=50000, quote="q5"),
+        }
+        result = majority_vote(votes, "number")
+        assert result.value == 50000
+        assert result.confidence == "high"
+        assert result.agreement == "4/5"
+
+    def test_medium_confidence(self):
+        votes = {
+            "a": ModelFieldResult(value=50000, quote="q1"),
+            "b": ModelFieldResult(value=50000, quote="q2"),
+            "c": ModelFieldResult(value=50000, quote="q3"),
+            "d": ModelFieldResult(value=55000, quote="q4"),
+            "e": ModelFieldResult(value=60000, quote="q5"),
+        }
+        result = majority_vote(votes, "number")
+        assert result.value == 50000
+        assert result.confidence == "medium"
+        assert result.agreement == "3/5"
+
+    def test_low_confidence(self):
+        votes = {
+            "a": ModelFieldResult(value="A Corp", quote="q1"),
+            "b": ModelFieldResult(value="B Corp", quote="q2"),
+            "c": ModelFieldResult(value="C Corp", quote="q3"),
+            "d": ModelFieldResult(value="D Corp", quote="q4"),
+            "e": ModelFieldResult(value="E Corp", quote="q5"),
+        }
+        result = majority_vote(votes, "string")
+        assert result.confidence == "low"
+
+    def test_null_abstention(self):
+        votes = {
+            "a": ModelFieldResult(value=50000, quote="q1"),
+            "b": ModelFieldResult(value=50000, quote="q2"),
+            "c": ModelFieldResult(value=50000, quote="q3"),
+            "d": ModelFieldResult(value=55000, quote="q4"),
+            "e": ModelFieldResult(value=None, quote=None),
+        }
+        result = majority_vote(votes, "number")
+        assert result.value == 50000
+        assert result.confidence == "high"
+        assert result.agreement == "3/4"
+
+    def test_all_null(self):
+        votes = {
+            "a": ModelFieldResult(value=None, quote=None),
+            "b": ModelFieldResult(value=None, quote=None),
+        }
+        result = majority_vote(votes, "string")
+        assert result.value is None
+        assert result.confidence == "low"
+        assert result.agreement == "0/0"
+
+    def test_votes_preserved_in_output(self):
+        votes = {
+            "a": ModelFieldResult(value="Test", quote="quote-a"),
+            "b": ModelFieldResult(value="Test", quote="quote-b"),
+        }
+        result = majority_vote(votes, "string")
+        assert "a" in result.votes
+        assert result.votes["a"].quote == "quote-a"

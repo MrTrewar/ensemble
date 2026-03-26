@@ -4,6 +4,8 @@ from datetime import datetime
 
 from rapidfuzz import fuzz
 
+from models import ModelFieldResult, Vote, FieldResult
+
 
 def compare_values(a: object, b: object, field_type: str) -> bool:
     if field_type == "string":
@@ -58,3 +60,73 @@ def _compare_arrays(a: list, b: list) -> bool:
                 b_remaining.pop(i)
                 break
     return matched / max_len >= 0.9
+
+
+def majority_vote(
+    votes: dict[str, ModelFieldResult], field_type: str
+) -> FieldResult:
+    """
+    Determine the majority value from multiple model outputs using complete-linkage clustering.
+
+    A value joins a group only if it matches ALL existing members in the group.
+    The largest group determines the winning value and confidence level.
+
+    Null values are filtered out as abstentions.
+
+    Args:
+        votes: Dict mapping model names to their ModelFieldResult values
+        field_type: The type of field ("string", "number", "date", "array")
+
+    Returns:
+        FieldResult with the winning value, confidence, agreement ratio, and all votes
+    """
+    # Filter out null abstentions
+    active_votes = {k: v for k, v in votes.items() if v.value is not None}
+    total_active = len(active_votes)
+
+    if total_active == 0:
+        return FieldResult(
+            value=None,
+            confidence="low",
+            agreement="0/0",
+            votes={k: Vote(value=v.value, quote=v.quote) for k, v in votes.items()},
+        )
+
+    # Complete-linkage clustering: a value joins a group only if it matches ALL members
+    groups: list[list[str]] = []
+    for model_name, mfr in active_votes.items():
+        placed = False
+        for group in groups:
+            fits_all = all(
+                compare_values(mfr.value, active_votes[member].value, field_type)
+                for member in group
+            )
+            if fits_all:
+                group.append(model_name)
+                placed = True
+                break
+        if not placed:
+            groups.append([model_name])
+
+    # Find largest group
+    largest_group = max(groups, key=len)
+    majority_count = len(largest_group)
+
+    # Use value from first member of largest group
+    winning_value = active_votes[largest_group[0]].value
+
+    # Calculate confidence based on ratio of votes in majority to active votes
+    ratio = majority_count / total_active
+    if ratio >= 0.75:
+        confidence = "high"
+    elif ratio >= 0.6:
+        confidence = "medium"
+    else:
+        confidence = "low"
+
+    return FieldResult(
+        value=winning_value,
+        confidence=confidence,
+        agreement=f"{majority_count}/{total_active}",
+        votes={k: Vote(value=v.value, quote=v.quote) for k, v in votes.items()},
+    )
