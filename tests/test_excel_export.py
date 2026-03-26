@@ -39,6 +39,14 @@ class TestExportRows:
         assert ws.cell(2, 2).value is None
         assert ws.cell(2, 3).value is None
 
+    def test_undecided_field_has_ensemble_confidence(self):
+        # confidence is always from ensemble result, even for undecided fields
+        doc = make_doc("doc1", {"name": "Müller"})
+        ws = load_workbook(io.BytesIO(export_to_bytes([doc], "rows"))).active
+        assert ws.cell(2, 2).value is None   # value = None (undecided)
+        assert ws.cell(2, 3).value is None   # source = None (undecided)
+        assert ws.cell(2, 4).value == "high" # confidence always from ensemble
+
     def test_multiple_documents_produce_multiple_rows(self):
         docs = [make_doc("a", {"x": "1"}), make_doc("b", {"x": "2"})]
         ws = load_workbook(io.BytesIO(export_to_bytes(docs, "rows"))).active
