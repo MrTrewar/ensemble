@@ -1,5 +1,6 @@
 import pytest
-from comparator import compare_values
+from comparator import compare_values, majority_vote
+from models import ModelFieldResult, Vote, FieldResult
 
 
 class TestCompareStrings:
@@ -72,10 +73,6 @@ class TestCompareArrays:
 
     def test_empty_arrays(self):
         assert compare_values([], [], "array") is True
-
-
-from comparator import majority_vote
-from models import ModelFieldResult, Vote, FieldResult
 
 
 class TestMajorityVote:
