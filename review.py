@@ -69,7 +69,6 @@ def main() -> None:
         parser.error("--output is required for --mode excel")
 
     reviews = load_files(args.files)
-    session = ReviewSession(reviews)
 
     if args.mode == "excel":
         apply_ensemble_defaults(reviews)
@@ -78,11 +77,13 @@ def main() -> None:
         print(f"Exported to {args.output}")
 
     elif args.mode == "web":
+        session = ReviewSession(reviews)
         output = args.output or "export.xlsx"
         from web_ui import run as run_web
         run_web(session, output_path=output, orientation=args.orientation)
 
     elif args.mode == "terminal":
+        session = ReviewSession(reviews)
         output = args.output or "export.xlsx"
         from terminal_ui import run as run_terminal
         run_terminal(session, output_path=output)

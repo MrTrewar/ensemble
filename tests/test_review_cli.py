@@ -1,7 +1,12 @@
 import json
+import os
+import subprocess
+import sys
 import pytest
 from conftest import make_ensemble_json
 from review import load_files, apply_ensemble_defaults
+
+WORKTREE = "/Users/gerorawert/.config/superpowers/worktrees/ensemble/phase-2-review-interface"
 
 
 class TestLoadFiles:
@@ -68,3 +73,39 @@ class TestApplyEnsembleDefaults:
         reviews = load_files([str(f)])
         apply_ensemble_defaults(reviews)
         assert reviews[0].decisions["name"].value == "Müller GmbH"
+
+
+class TestMainCLI:
+    def test_excel_mode_without_output_exits_with_code_2(self, tmp_path):
+        f = tmp_path / "result.json"
+        f.write_text(json.dumps(make_ensemble_json({"x": "1"})))
+        result = subprocess.run(
+            [sys.executable, "review.py", "--mode", "excel", str(f)],
+            capture_output=True,
+            text=True,
+            cwd=WORKTREE,
+        )
+        assert result.returncode == 2
+
+    def test_excel_mode_exports_file(self, tmp_path):
+        f = tmp_path / "result.json"
+        f.write_text(json.dumps(make_ensemble_json({"name": "Müller"})))
+        out = tmp_path / "export.xlsx"
+        result = subprocess.run(
+            [sys.executable, "review.py", "--mode", "excel", str(f), "--output", str(out)],
+            capture_output=True,
+            text=True,
+            cwd=WORKTREE,
+        )
+        assert result.returncode == 0
+        assert out.exists()
+        assert "Exported to" in result.stdout
+
+    def test_missing_mode_exits_with_nonzero(self, tmp_path):
+        result = subprocess.run(
+            [sys.executable, "review.py", "somefile.json"],
+            capture_output=True,
+            text=True,
+            cwd=WORKTREE,
+        )
+        assert result.returncode != 0
