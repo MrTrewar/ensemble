@@ -6,12 +6,13 @@ import time
 
 from comparator import majority_vote
 from config import get_enabled_models
-from llm_clients import AnthropicClient, GeminiClient, BaseLLMClient, ModelError
+from llm_clients import AnthropicClient, GeminiClient, BaseLLMClient
 from models import (
     EnsembleResult,
     ExtractionSchema,
     FieldResult,
     Meta,
+    ModelFieldResult,
     ModelResponse,
     ModelStats,
 )
@@ -76,7 +77,8 @@ async def extract(
     # Build per-field votes and run majority_vote
     field_results: dict[str, FieldResult] = {}
     for field_def in schema.fields:
-        votes = {r.model_name: r.fields[field_def.name] for r in responses}
+        _null = ModelFieldResult(value=None, quote=None)
+        votes = {r.model_name: r.fields.get(field_def.name, _null) for r in responses}
         field_results[field_def.name] = majority_vote(votes, field_def.type)
 
     # Build meta
