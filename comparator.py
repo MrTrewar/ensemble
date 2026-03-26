@@ -117,7 +117,7 @@ def majority_vote(
 
     # Calculate confidence based on ratio of votes in majority to active votes
     ratio = majority_count / total_active
-    if ratio >= 0.75:
+    if ratio >= 0.8:
         confidence = "high"
     elif ratio >= 0.6:
         confidence = "medium"

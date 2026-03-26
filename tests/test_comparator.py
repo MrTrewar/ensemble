@@ -137,7 +137,7 @@ class TestMajorityVote:
         }
         result = majority_vote(votes, "number")
         assert result.value == 50000
-        assert result.confidence == "high"
+        assert result.confidence == "medium"
         assert result.agreement == "3/4"
 
     def test_all_null(self):
