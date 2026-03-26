@@ -130,19 +130,18 @@ class GeminiClient(BaseLLMClient):
     async def _get_client(self):
         if self._client is None:
             from google import genai
+            self._genai = genai
             self._client = genai.Client(api_key=os.environ.get("GOOGLE_API_KEY"))
         return self._client
 
     async def _call_api(self, text: str, schema: ExtractionSchema) -> ModelResponse:
-        from google import genai
-
         client = await self._get_client()
         prompt_text = build_prompt(schema)
         start = time.monotonic()
         response = await client.aio.models.generate_content(
             model=self.model_id,
             contents=f"{prompt_text}\n\nText:\n{text}",
-            config=genai.types.GenerateContentConfig(
+            config=self._genai.types.GenerateContentConfig(
                 response_mime_type="application/json",
             ),
         )
