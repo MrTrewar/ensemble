@@ -45,7 +45,7 @@ class ReviewApp(App):
     CSS = """
     FieldWidget { border: solid $primary; margin: 1; padding: 1; }
     FieldWidget.low { border: solid yellow; }
-    Static { margin-bottom: 1; }
+    FieldWidget Static { margin-bottom: 1; }
     Input { margin-top: 1; }
     """
 
@@ -55,6 +55,7 @@ class ReviewApp(App):
         Binding("o", "toggle_orientation", "Orientierung wechseln"),
         Binding("x", "export", "Exportieren"),
         Binding("q", "quit", "Beenden"),
+        Binding("e", "open_custom_input", "Eigener Wert eingeben"),
     ]
 
     def __init__(self, session: ReviewSession, output_path: str = "export.xlsx") -> None:
@@ -128,6 +129,32 @@ class ReviewApp(App):
         self.session.current.decisions[field_name] = FieldDecision(
             value=event.value, source="custom"
         )
+
+    def action_open_custom_input(self) -> None:
+        """Activate custom input for the first field (open for user to type)."""
+        doc = self.session.current
+        for field_name in doc.field_names():
+            try:
+                input_widget = self.query_one(f"#input_{field_name}", Input)
+                input_widget.disabled = False
+                input_widget.focus()
+                return
+            except Exception:
+                continue
+
+    async def on_key(self, event) -> None:
+        """Handle Escape key to cancel custom input."""
+        if event.key == "escape":
+            focused = self.focused
+            if isinstance(focused, Input) and focused.id and focused.id.startswith("input_"):
+                event.stop()
+                focused.disabled = True
+                focused.value = ""
+                field_name = focused.id[len("input_"):]
+                try:
+                    self.query_one(f"#radioset_{field_name}", RadioSet).focus()
+                except Exception:
+                    pass
 
     def action_next_doc(self) -> None:
         self.session.go_next()
