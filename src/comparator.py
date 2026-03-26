@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import datetime
 
 from rapidfuzz import fuzz
@@ -7,11 +8,39 @@ from rapidfuzz import fuzz
 from models import ModelFieldResult, Vote, FieldResult
 
 
+def _parse_number(v: object) -> float:
+    """Parse a number value that may be int/float or a string like '50.000 Euro' or '50,5'."""
+    if isinstance(v, (int, float)):
+        return float(v)
+    s = str(v).strip()
+    # Remove currency symbols and words (€, $, Euro, USD, etc.)
+    s = re.sub(r"[€$£¥]", "", s)
+    s = re.sub(r"\b[A-Za-z]+\b", "", s).strip()
+    # German format: dot as thousands separator, comma as decimal → normalize
+    # If both dot and comma present: "1.234,56" → "1234.56"
+    if "." in s and "," in s:
+        s = s.replace(".", "").replace(",", ".")
+    # Only comma as decimal: "50,5" → "50.5"
+    elif "," in s and "." not in s:
+        s = s.replace(",", ".")
+    # Only dot: could be thousands separator "50.000" (no decimals) or real decimal "3.14"
+    # Heuristic: if exactly 3 digits after the dot, it's a thousands separator
+    elif "." in s:
+        parts = s.split(".")
+        if len(parts) == 2 and len(parts[1]) == 3 and parts[1].isdigit():
+            s = s.replace(".", "")
+    s = s.strip()
+    return float(s)
+
+
 def compare_values(a: object, b: object, field_type: str) -> bool:
     if field_type == "string":
         return _compare_strings(str(a), str(b))
     elif field_type == "number":
-        return _compare_numbers(float(a), float(b))
+        try:
+            return _compare_numbers(_parse_number(a), _parse_number(b))
+        except (ValueError, TypeError):
+            return str(a) == str(b)
     elif field_type == "date":
         return _compare_dates(str(a), str(b))
     elif field_type == "array":
@@ -32,7 +61,31 @@ def _compare_numbers(a: float, b: float) -> bool:
     return abs(a - b) / max_val <= 0.02
 
 
+_DE_MONTHS = {
+    "januar": "01", "februar": "02", "märz": "03", "maerz": "03",
+    "april": "04", "mai": "05", "juni": "06", "juli": "07",
+    "august": "08", "september": "09", "oktober": "10",
+    "november": "11", "dezember": "12",
+}
+
+
+def _normalize_date_string(s: str) -> str:
+    """Convert German month names to numeric, e.g. '15. März 2025' → '15.03.2025'."""
+    lower = s.lower()
+    for name, num in _DE_MONTHS.items():
+        if name in lower:
+            lower = lower.replace(name, num)
+            # Remove extra dots/spaces: "15.  03.  2025" or "15. 03 2025"
+            lower = re.sub(r"\.\s*", ".", lower).strip(". ")
+            # Ensure dd.mm.yyyy format
+            parts = re.split(r"[\s.]+", lower)
+            if len(parts) == 3:
+                return f"{parts[0].zfill(2)}.{parts[1].zfill(2)}.{parts[2]}"
+    return s
+
+
 def _parse_date(s: str) -> datetime:
+    s = _normalize_date_string(s)
     for fmt in ("%Y-%m-%d", "%d.%m.%Y", "%d/%m/%Y", "%m/%d/%Y"):
         try:
             return datetime.strptime(s, fmt)

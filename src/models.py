@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 
 class FieldDefinition(BaseModel):
@@ -10,9 +10,25 @@ class FieldDefinition(BaseModel):
     type: Literal["string", "number", "date", "array"]
     description: str
 
+    @field_validator("type", mode="before")
+    @classmethod
+    def normalize_type(cls, v: str) -> str:
+        return "number" if v == "integer" else v
+
+
+class SchemaExtractionExample(BaseModel):
+    extraction_class: str
+    extraction_text: str
+
+
+class SchemaExample(BaseModel):
+    text: str
+    extractions: list[SchemaExtractionExample]
+
 
 class ExtractionSchema(BaseModel):
     fields: list[FieldDefinition]
+    examples: list[SchemaExample] = []
 
 
 class ModelFieldResult(BaseModel):
@@ -55,7 +71,16 @@ class Meta(BaseModel):
     per_model_stats: dict[str, ModelStats]
 
 
+class LangExtractItem(BaseModel):
+    extraction_class: str
+    extraction_text: str
+    char_start: int | None = None
+    char_end: int | None = None
+
+
 class EnsembleResult(BaseModel):
     result: dict[str, FieldResult]
     meta: Meta
     raw_responses: dict[str, Any]
+    source_text: str | None = None
+    langextract: list[LangExtractItem] | None = None

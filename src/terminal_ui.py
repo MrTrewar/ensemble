@@ -27,10 +27,11 @@ class FieldWidget(Vertical):
 
         options = []
         for model_name, vote in field_result.votes.items():
+            safe_model = model_name.replace(".", "_")
             label = f"{model_name}: {vote.value}"
             if vote.quote:
                 label += f"  [{vote.quote[:60]}...]" if len(vote.quote) > 60 else f"  [{vote.quote}]"
-            options.append(RadioButton(label, id=f"vote_{self.field_name}_{model_name}"))
+            options.append(RadioButton(label, id=f"vote_{self.field_name}_{safe_model}"))
 
         options.append(RadioButton("Eigener Wert:", id=f"vote_{self.field_name}_custom"))
         yield RadioSet(*options, id=f"radioset_{self.field_name}")
@@ -116,9 +117,14 @@ class ReviewApp(App):
         else:
             input_widget.disabled = True
             doc = self.session.current
-            vote = doc.result.result[field_name].votes.get(source)
+            # source is the sanitized model name (dots replaced); find original key
+            votes = doc.result.result[field_name].votes
+            original_key = next(
+                (k for k in votes if k.replace(".", "_") == source), source
+            )
+            vote = votes.get(original_key)
             value = vote.value if vote else None
-            doc.decisions[field_name] = FieldDecision(value=value, source=source)
+            doc.decisions[field_name] = FieldDecision(value=value, source=original_key)
 
     @on(Input.Submitted)
     def on_input_submitted(self, event: Input.Submitted) -> None:

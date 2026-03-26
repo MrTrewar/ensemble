@@ -10,6 +10,13 @@ from review_models import DocumentReview
 Orientation = Literal["rows", "columns"]
 
 
+def _cell(value: object) -> object:
+    """Convert value to an Excel-compatible type."""
+    if isinstance(value, list):
+        return ", ".join(str(v) for v in value)
+    return value
+
+
 def export_to_bytes(reviews: list[DocumentReview], orientation: Orientation = "rows") -> bytes:
     """Generate xlsx and return as bytes."""
     wb = Workbook()
@@ -47,7 +54,7 @@ def _write_rows(ws, reviews: list[DocumentReview]) -> None:
             decision = doc.decisions.get(name)
             confidence = doc.result.result[name].confidence
             row += [
-                decision.value if decision else None,
+                _cell(decision.value) if decision else None,
                 decision.source if decision else None,
                 confidence,
             ]
@@ -66,7 +73,7 @@ def _write_columns(ws, reviews: list[DocumentReview]) -> None:
         for doc in reviews:
             decision = doc.decisions.get(name)
             confidence = doc.result.result[name].confidence
-            value_row.append(decision.value if decision else None)
+            value_row.append(_cell(decision.value) if decision else None)
             source_row.append(decision.source if decision else None)
             conf_row.append(confidence)
         ws.append(value_row)

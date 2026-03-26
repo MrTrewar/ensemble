@@ -14,6 +14,7 @@ from models import (
     EnsembleResult,
     ExtractionSchema,
     FieldResult,
+    LangExtractItem,
     Meta,
     ModelFieldResult,
     ModelResponse,
@@ -45,6 +46,72 @@ def _build_clients(disabled: list[str] | None = None) -> list[BaseLLMClient]:
     return clients
 
 
+async def _run_langextract(text: str, schema: ExtractionSchema) -> list[LangExtractItem] | None:
+    try:
+        import langextract as lx
+        description = (
+            "Extract the following fields from the text. "
+            "Use the exact field name as extraction_class for each found value:\n"
+            + "\n".join(f"- {f.name}: {f.description}" for f in schema.fields)
+        )
+        # Build LangExtract examples from schema if provided, else use minimal fallback
+        if schema.examples:
+            lx_examples = [
+                lx.data.ExampleData(
+                    text=ex.text,
+                    extractions=[
+                        lx.data.Extraction(
+                            extraction_class=e.extraction_class,
+                            extraction_text=e.extraction_text,
+                        )
+                        for e in ex.extractions
+                    ],
+                )
+                for ex in schema.examples
+            ]
+        else:
+            # Build one synthetic example covering all schema fields
+            parts, extractions = [], []
+            for f in schema.fields:
+                placeholder = f"{f.name}_value"
+                parts.append(f"The {f.name} is {placeholder}.")
+                extractions.append(lx.data.Extraction(
+                    extraction_class=f.name,
+                    extraction_text=placeholder,
+                ))
+            lx_examples = [lx.data.ExampleData(
+                text=" ".join(parts),
+                extractions=extractions,
+            )]
+        import os
+        # Disable schema constraints for large schemas (Gemini 400 limit)
+        use_constraints = len(schema.fields) <= 20
+        ann = await asyncio.to_thread(
+            lx.extract,
+            text_or_documents=text,
+            model_id="gemini-2.5-flash",
+            prompt_description=description,
+            examples=lx_examples,
+            api_key=os.environ.get("GOOGLE_API_KEY"),
+            use_schema_constraints=use_constraints,
+        )
+        items = []
+        for e in ann.extractions:
+            if not isinstance(e.extraction_text, (str, int, float)):
+                continue
+            ci = e.char_interval
+            items.append(LangExtractItem(
+                extraction_class=e.extraction_class,
+                extraction_text=str(e.extraction_text),
+                char_start=ci.start_pos if ci else None,
+                char_end=ci.end_pos if ci else None,
+            ))
+        return items
+    except Exception as exc:
+        logger.warning(f"LangExtract failed (non-fatal): {exc}")
+        return None
+
+
 async def extract(
     text: str,
     schema: ExtractionSchema,
@@ -58,9 +125,12 @@ async def extract(
     start = time.monotonic()
 
     tasks = [client.extract(text, schema) for client in clients]
+    langextract_task = asyncio.create_task(_run_langextract(text, schema))
+
     results: list[ModelResponse | BaseException] = await asyncio.gather(
         *tasks, return_exceptions=True
     )
+    langextract_items = await langextract_task
 
     # Check for failures
     errors = []
@@ -114,6 +184,8 @@ async def extract(
             per_model_stats=per_model,
         ),
         raw_responses=raw,
+        source_text=text,
+        langextract=langextract_items,
     )
 
 

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Review — {{ doc.label }}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: sans-serif; margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh; }
+
+    /* Top bar */
+    .topbar { padding: 0.6rem 1.2rem; background: #f5f5f5; border-bottom: 1px solid #ddd; display: flex; align-items: center; gap: 1.5rem; flex-shrink: 0; }
+    .topbar .progress { color: #555; font-size: 0.9em; }
+    .topbar h1 { margin: 0; font-size: 1.1em; }
+
+    /* Main split layout */
+    .split { display: flex; flex: 1; overflow: hidden; }
+
+    /* Left panel: voting */
+    .panel-left { width: 50%; border-right: 2px solid #ddd; overflow-y: auto; padding: 1rem; }
+
+    /* Right panel: langextract */
+    .panel-right { width: 50%; overflow-y: auto; padding: 1rem; background: #fafafa; }
+    .panel-right h2 { margin: 0 0 0.6rem 0; font-size: 1em; color: #444; display: flex; align-items: center; gap: 0.5rem; }
+    .badge-lx { font-size: 0.7em; background: #1a73e8; color: white; padding: 2px 6px; border-radius: 10px; }
+
+    /* Legend */
+    .legend { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.8rem; }
+    .legend-item { display: flex; align-items: center; gap: 0.3rem; font-size: 0.82em; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+    /* Highlighted text */
+    .source-text { font-size: 0.85em; line-height: 1.7; border: 1px solid #e0e0e0; border-radius: 6px; padding: 0.8rem; background: white; margin-bottom: 1rem; word-break: break-word; }
+
+    /* Extraction list */
+    .lx-list { font-size: 0.85em; }
+    .lx-item { display: flex; gap: 0.5rem; padding: 0.3rem 0; border-bottom: 1px solid #eee; align-items: baseline; cursor: pointer; }
+    .lx-item:hover { background: #f0f4ff; border-radius: 3px; }
+    .lx-class { font-weight: 600; min-width: 130px; color: #333; }
+    .lx-value { color: #555; }
+    .lx-empty { color: #aaa; font-style: italic; font-size: 0.85em; }
+
+    /* Bottom bar */
+    .bottombar { padding: 0.7rem 1.2rem; background: #f5f5f5; border-top: 1px solid #ddd; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; flex-shrink: 0; }
+    .bottombar button { padding: 0.4rem 1rem; cursor: pointer; }
+
+    /* Field cards */
+    .field { border: 1px solid #ddd; border-radius: 6px; padding: 0.8rem; margin-bottom: 0.8rem; }
+    .field.low-conf { border-color: #f0ad4e; background: #fffbe6; }
+    .field.decided { border-color: #5cb85c; }
+    .field h3 { margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.95em; }
+    .badge { font-size: 0.72em; padding: 2px 6px; border-radius: 3px; color: white; }
+    .badge-high { background: #5cb85c; }
+    .badge-medium { background: #f0ad4e; }
+    .badge-low { background: #d9534f; }
+    .badge-gray { background: #aaa; }
+    .decided-indicator { color: #5cb85c; font-size: 0.85em; }
+    .vote-option { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; margin: 0.25rem 0; font-size: 0.88em; }
+    .custom-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.3rem; font-size: 0.88em; }
+    input[type="text"] { padding: 0.2rem 0.4rem; width: 200px; border: 1px solid #ccc; border-radius: 3px; }
+    button[type="submit"] { margin-top: 0.5rem; padding: 0.25rem 0.7rem; cursor: pointer; font-size: 0.85em; }
+
+    .export-area { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+    .warning { color: #d9534f; font-size: 0.85em; }
+  </style>
+</head>
+<body>
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <h1>{{ doc.label }}</h1>
+    <span class="progress">Dokument {{ doc_index }}/{{ total_docs }} &mdash; {{ decided }}/{{ total_fields }} Felder entschieden</span>
+  </div>
+
+  <!-- Build color lookup from LangExtract legend -->
+  {% set lx_color = {} %}
+  {% for item in lx_legend %}{% set _ = lx_color.update({item.name: item.color}) %}{% endfor %}
+
+  <!-- Split layout -->
+  <div class="split">
+
+    <!-- LEFT: Voting -->
+    <div class="panel-left">
+      {% for field_name, field_result in doc.result.result.items() %}
+      {% set decision = doc.decisions.get(field_name) %}
+      <div id="field_{{ field_name }}" class="field {% if field_result.confidence == 'low' %}low-conf{% endif %} {% if decision %}decided{% endif %}">
+        <h3>
+          {% if field_name in lx_color %}
+          <span style="background:{{ lx_color[field_name] }};border-radius:4px;padding:1px 6px">{{ field_name }}</span>
+          {% else %}
+          {{ field_name }}
+          {% endif %}
+          <span class="badge badge-{{ field_result.confidence }}">{{ field_result.confidence }}</span>
+          <span class="badge badge-gray">{{ field_result.agreement }}</span>
+          {% if decision %}
+          <span class="decided-indicator">&#10003; {{ decision.value }} <em>({{ decision.source }})</em></span>
+          {% endif %}
+        </h3>
+        <form method="post" action="/decide" autocomplete="off">
+          <input type="hidden" name="field_name" value="{{ field_name }}">
+          {% for model_name, vote in field_result.votes.items() %}
+          <div class="vote-option">
+            <label {% if vote.quote %}title="{{ vote.quote }}"{% endif %}>
+              <input type="radio" name="source" value="{{ model_name }}"
+                {% if decision and decision.source == model_name %}checked{% endif %}>
+              <strong>{{ model_name }}:</strong> {{ vote.value }}
+            </label>
+          </div>
+          {% endfor %}
+          <div class="custom-row">
+            <label>
+              <input type="radio" name="source" value="custom"
+                id="custom_{{ field_name }}"
+                {% if decision and decision.source == 'custom' %}checked{% endif %}>
+              Eigener Wert:
+            </label>
+            <input type="text" name="custom_value"
+              value="{{ decision.value if decision and decision.source == 'custom' else '' }}"
+              onfocus="document.getElementById('custom_{{ field_name }}').checked=true">
+          </div>
+          <button type="submit">Bestätigen</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- RIGHT: LangExtract -->
+    <div class="panel-right">
+      <h2>LangExtract <span class="badge-lx">gemini-2.5-flash</span></h2>
+
+      {% if lx_legend %}
+      <div class="legend">
+        {% for item in lx_legend %}
+        <div class="legend-item">
+          <div class="legend-dot" style="background:{{ item.color }}"></div>
+          <span>{{ item.name }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if lx_html %}
+      <div class="source-text">{{ lx_html | safe }}</div>
+      {% endif %}
+
+      {% if lx_items %}
+      <div class="lx-list">
+        {% for item in lx_items %}
+        <div class="lx-item">
+          <span class="lx-class">{{ item.extraction_class }}</span>
+          <span class="lx-value">{{ item.extraction_text }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="lx-empty">Keine LangExtract-Daten vorhanden.</p>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="bottombar">
+    {% if not is_first %}<a href="/prev"><button>&#8592; Zurück</button></a>{% endif %}
+    {% if not is_last %}<a href="/next"><button>Weiter &#8594;</button></a>{% endif %}
+
+    <div class="export-area" style="margin-left:auto">
+      <form method="get" action="/export" style="display:flex;align-items:center;gap:0.5rem;">
+        <select name="orientation">
+          <option value="rows" {% if orientation == 'rows' %}selected{% endif %}>Felder als Spalten</option>
+          <option value="columns" {% if orientation == 'columns' %}selected{% endif %}>Felder als Zeilen</option>
+        </select>
+        <button type="submit">Exportieren (.xlsx)</button>
+      </form>
+      {% if not session_complete %}
+      <span class="warning">&#9888; Nicht alle Felder entschieden</span>
+      {% endif %}
+    </div>
+  </div>
+
+<script>
+  function scrollToField(cls) {
+    const fieldEl = document.getElementById('field_' + cls);
+    if (!fieldEl) return;
+    fieldEl.scrollIntoView({behavior: 'smooth', block: 'center'});
+    fieldEl.style.outline = '2px solid #1a73e8';
+    setTimeout(() => fieldEl.style.outline = '', 1500);
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    // Klick auf LangExtract-Listeneintrag → zum Feld scrollen
+    document.querySelectorAll('.lx-item').forEach(item => {
+      item.style.cursor = 'pointer';
+      item.addEventListener('click', function() {
+        const cls = this.querySelector('.lx-class').textContent.trim();
+        scrollToField(cls);
+        const mark = document.querySelector('.source-text mark[title="' + cls.replace(/"/g, '\\"') + '"]');
+        if (mark) {
+          mark.scrollIntoView({behavior: 'smooth', block: 'center'});
+          mark.style.outline = '2px solid #1a73e8';
+          setTimeout(() => mark.style.outline = '', 1500);
+        }
+      });
+    });
+
+    // Klick auf markierten Text-Span → zum Feld scrollen
+    document.querySelectorAll('.source-text mark').forEach(mark => {
+      mark.style.cursor = 'pointer';
+      mark.addEventListener('click', function() {
+        scrollToField(this.title);
+      });
+    });
+
+    // Klick auf Feld-Karte links → zum ersten passenden LangExtract-Eintrag scrollen
+    document.querySelectorAll('.field').forEach(field => {
+      field.addEventListener('click', function(e) {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'LABEL') return;
+        const id = this.id.replace('field_', '');
+        const lxItem = [...document.querySelectorAll('.lx-item')]
+          .find(el => el.querySelector('.lx-class').textContent.trim() === id);
+        if (lxItem) {
+          lxItem.scrollIntoView({behavior: 'smooth', block: 'center'});
+          lxItem.style.background = '#e8f0fe';
+          setTimeout(() => lxItem.style.background = '', 1500);
+        }
+      });
+    });
+  });
+</script>
+</body>
+</html>

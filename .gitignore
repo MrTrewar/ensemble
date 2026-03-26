@@ -1,0 +1,9 @@
+.superpowers/
+keys.env
+__pycache__/
+*.pyc
+.DS_Store
+Input/
+Results/
+langextract/
+*.Rhistory

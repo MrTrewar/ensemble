@@ -1,0 +1,376 @@
+{
+  "result": {
+    "firmenname": {
+      "value": "Müller GmbH",
+      "confidence": "high",
+      "agreement": "6/6",
+      "votes": {
+        "claude-haiku-4-5": {
+          "value": "Müller GmbH",
+          "quote": "Zwischen der Müller GmbH, Industriestraße 42, 80331 München (nachfolgend \"Auftraggeber\")"
+        },
+        "gemini-2.5-pro": {
+          "value": "Müller GmbH",
+          "quote": "Müller GmbH, Industriestraße 42, 80331 München (nachfolgend \"Auftraggeber\")"
+        },
+        "gemini-2.5-flash": {
+          "value": "Müller GmbH",
+          "quote": "Müller GmbH"
+        },
+        "gemini-2.5-flash-lite": {
+          "value": "Müller GmbH",
+          "quote": "Müller GmbH"
+        },
+        "gemini-3-flash-preview": {
+          "value": "Müller GmbH",
+          "quote": "Zwischen der Müller GmbH, Industriestraße 42, 80331 München (nachfolgend \"Auftraggeber\")"
+        },
+        "gemini-3.1-flash-lite-preview": {
+          "value": "Müller GmbH",
+          "quote": "Müller GmbH"
+        }
+      }
+    },
+    "datum": {
+      "value": "15. März 2025",
+      "confidence": "high",
+      "agreement": "6/6",
+      "votes": {
+        "claude-haiku-4-5": {
+          "value": "15. März 2025",
+          "quote": "Vertragsdatum: 15. März 2025"
+        },
+        "gemini-2.5-pro": {
+          "value": "2025-03-15",
+          "quote": "15. März 2025"
+        },
+        "gemini-2.5-flash": {
+          "value": "15. März 2025",
+          "quote": "15. März 2025"
+        },
+        "gemini-2.5-flash-lite": {
+          "value": "2025-03-15",
+          "quote": "15. März 2025"
+        },
+        "gemini-3-flash-preview": {
+          "value": "2025-03-15",
+          "quote": "Vertragsdatum: 15. März 2025"
+        },
+        "gemini-3.1-flash-lite-preview": {
+          "value": "2025-03-15",
+          "quote": "15. März 2025"
+        }
+      }
+    },
+    "betrag": {
+      "value": 50000,
+      "confidence": "high",
+      "agreement": "6/6",
+      "votes": {
+        "claude-haiku-4-5": {
+          "value": 50000,
+          "quote": "Der Gesamtbetrag beläuft sich auf 50.000 Euro netto."
+        },
+        "gemini-2.5-pro": {
+          "value": 50000,
+          "quote": "50.000 Euro"
+        },
+        "gemini-2.5-flash": {
+          "value": "50000",
+          "quote": "50.000 Euro"
+        },
+        "gemini-2.5-flash-lite": {
+          "value": 50000,
+          "quote": "50.000 Euro"
+        },
+        "gemini-3-flash-preview": {
+          "value": 50000,
+          "quote": "Der Gesamtbetrag beläuft sich auf 50.000 Euro netto."
+        },
+        "gemini-3.1-flash-lite-preview": {
+          "value": 50000,
+          "quote": "50.000 Euro"
+        }
+      }
+    },
+    "laufzeit": {
+      "value": "24 Monate",
+      "confidence": "medium",
+      "agreement": "4/6",
+      "votes": {
+        "claude-haiku-4-5": {
+          "value": "24 Monate ab Vertragsunterzeichnung",
+          "quote": "Laufzeit: 24 Monate ab Vertragsunterzeichnung."
+        },
+        "gemini-2.5-pro": {
+          "value": "24 Monate ab Vertragsunterzeichnung",
+          "quote": "Laufzeit: 24 Monate ab Vertragsunterzeichnung."
+        },
+        "gemini-2.5-flash": {
+          "value": "24 Monate",
+          "quote": "24 Monate ab Vertragsunterzeichnung."
+        },
+        "gemini-2.5-flash-lite": {
+          "value": "24 Monate",
+          "quote": "24 Monate"
+        },
+        "gemini-3-flash-preview": {
+          "value": "24 Monate",
+          "quote": "Laufzeit: 24 Monate ab Vertragsunterzeichnung."
+        },
+        "gemini-3.1-flash-lite-preview": {
+          "value": "24 Monate",
+          "quote": "24 Monate"
+        }
+      }
+    },
+    "vertragsparteien": {
+      "value": [
+        "Müller GmbH",
+        "TechService AG"
+      ],
+      "confidence": "high",
+      "agreement": "5/6",
+      "votes": {
+        "claude-haiku-4-5": {
+          "value": [
+            "Müller GmbH",
+            "TechService AG"
+          ],
+          "quote": "Die Vertragsparteien sind: Müller GmbH, TechService AG."
+        },
+        "gemini-2.5-pro": {
+          "value": [
+            "Müller GmbH",
+            "TechService AG"
+          ],
+          "quote": "Die Vertragsparteien sind: Müller GmbH, TechService AG."
+        },
+        "gemini-2.5-flash": {
+          "value": "[\"Müller GmbH\", \"TechService AG\"]",
+          "quote": "Müller GmbH, TechService AG."
+        },
+        "gemini-2.5-flash-lite": {
+          "value": [
+            "Müller GmbH",
+            "TechService AG"
+          ],
+          "quote": "Müller GmbH, TechService AG"
+        },
+        "gemini-3-flash-preview": {
+          "value": [
+            "Müller GmbH",
+            "TechService AG"
+          ],
+          "quote": "Die Vertragsparteien sind: Müller GmbH, TechService AG."
+        },
+        "gemini-3.1-flash-lite-preview": {
+          "value": [
+            "Müller GmbH",
+            "TechService AG"
+          ],
+          "quote": "Müller GmbH, TechService AG"
+        }
+      }
+    }
+  },
+  "meta": {
+    "models_used": [
+      "claude-haiku-4-5",
+      "gemini-2.5-pro",
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-3-flash-preview",
+      "gemini-3.1-flash-lite-preview"
+    ],
+    "total_time_ms": 12160,
+    "total_cost_usd": 0.0046934,
+    "per_model_stats": {
+      "claude-haiku-4-5": {
+        "time_ms": 2214,
+        "cost_usd": 0.0013632,
+        "tokens_in": 449,
+        "tokens_out": 251
+      },
+      "gemini-2.5-pro": {
+        "time_ms": 11493,
+        "cost_usd": 0.002795,
+        "tokens_in": 356,
+        "tokens_out": 235
+      },
+      "gemini-2.5-flash": {
+        "time_ms": 9006,
+        "cost_usd": 0.0001668,
+        "tokens_in": 356,
+        "tokens_out": 189
+      },
+      "gemini-2.5-flash-lite": {
+        "time_ms": 928,
+        "cost_usd": 0.000084,
+        "tokens_in": 356,
+        "tokens_out": 191
+      },
+      "gemini-3-flash-preview": {
+        "time_ms": 8675,
+        "cost_usd": 0.00020279999999999997,
+        "tokens_in": 356,
+        "tokens_out": 249
+      },
+      "gemini-3.1-flash-lite-preview": {
+        "time_ms": 1836,
+        "cost_usd": 0.0000816,
+        "tokens_in": 356,
+        "tokens_out": 183
+      }
+    }
+  },
+  "raw_responses": {
+    "claude-haiku-4-5": {
+      "firmenname": {
+        "value": "Müller GmbH",
+        "quote": "Zwischen der Müller GmbH, Industriestraße 42, 80331 München (nachfolgend \"Auftraggeber\")"
+      },
+      "datum": {
+        "value": "15. März 2025",
+        "quote": "Vertragsdatum: 15. März 2025"
+      },
+      "betrag": {
+        "value": 50000,
+        "quote": "Der Gesamtbetrag beläuft sich auf 50.000 Euro netto."
+      },
+      "laufzeit": {
+        "value": "24 Monate ab Vertragsunterzeichnung",
+        "quote": "Laufzeit: 24 Monate ab Vertragsunterzeichnung."
+      },
+      "vertragsparteien": {
+        "value": [
+          "Müller GmbH",
+          "TechService AG"
+        ],
+        "quote": "Die Vertragsparteien sind: Müller GmbH, TechService AG."
+      }
+    },
+    "gemini-2.5-pro": {
+      "firmenname": {
+        "value": "Müller GmbH",
+        "quote": "Müller GmbH, Industriestraße 42, 80331 München (nachfolgend \"Auftraggeber\")"
+      },
+      "datum": {
+        "value": "2025-03-15",
+        "quote": "15. März 2025"
+      },
+      "betrag": {
+        "value": 50000,
+        "quote": "50.000 Euro"
+      },
+      "laufzeit": {
+        "value": "24 Monate ab Vertragsunterzeichnung",
+        "quote": "Laufzeit: 24 Monate ab Vertragsunterzeichnung."
+      },
+      "vertragsparteien": {
+        "value": [
+          "Müller GmbH",
+          "TechService AG"
+        ],
+        "quote": "Die Vertragsparteien sind: Müller GmbH, TechService AG."
+      }
+    },
+    "gemini-2.5-flash": {
+      "firmenname": {
+        "value": "Müller GmbH",
+        "quote": "Müller GmbH"
+      },
+      "datum": {
+        "value": "15. März 2025",
+        "quote": "15. März 2025"
+      },
+      "betrag": {
+        "value": "50000",
+        "quote": "50.000 Euro"
+      },
+      "laufzeit": {
+        "value": "24 Monate",
+        "quote": "24 Monate ab Vertragsunterzeichnung."
+      },
+      "vertragsparteien": {
+        "value": "[\"Müller GmbH\", \"TechService AG\"]",
+        "quote": "Müller GmbH, TechService AG."
+      }
+    },
+    "gemini-2.5-flash-lite": {
+      "firmenname": {
+        "value": "Müller GmbH",
+        "quote": "Müller GmbH"
+      },
+      "datum": {
+        "value": "2025-03-15",
+        "quote": "15. März 2025"
+      },
+      "betrag": {
+        "value": 50000,
+        "quote": "50.000 Euro"
+      },
+      "laufzeit": {
+        "value": "24 Monate",
+        "quote": "24 Monate"
+      },
+      "vertragsparteien": {
+        "value": [
+          "Müller GmbH",
+          "TechService AG"
+        ],
+        "quote": "Müller GmbH, TechService AG"
+      }
+    },
+    "gemini-3-flash-preview": {
+      "firmenname": {
+        "value": "Müller GmbH",
+        "quote": "Zwischen der Müller GmbH, Industriestraße 42, 80331 München (nachfolgend \"Auftraggeber\")"
+      },
+      "datum": {
+        "value": "2025-03-15",
+        "quote": "Vertragsdatum: 15. März 2025"
+      },
+      "betrag": {
+        "value": 50000,
+        "quote": "Der Gesamtbetrag beläuft sich auf 50.000 Euro netto."
+      },
+      "laufzeit": {
+        "value": "24 Monate",
+        "quote": "Laufzeit: 24 Monate ab Vertragsunterzeichnung."
+      },
+      "vertragsparteien": {
+        "value": [
+          "Müller GmbH",
+          "TechService AG"
+        ],
+        "quote": "Die Vertragsparteien sind: Müller GmbH, TechService AG."
+      }
+    },
+    "gemini-3.1-flash-lite-preview": {
+      "firmenname": {
+        "value": "Müller GmbH",
+        "quote": "Müller GmbH"
+      },
+      "datum": {
+        "value": "2025-03-15",
+        "quote": "15. März 2025"
+      },
+      "betrag": {
+        "value": 50000,
+        "quote": "50.000 Euro"
+      },
+      "laufzeit": {
+        "value": "24 Monate",
+        "quote": "24 Monate"
+      },
+      "vertragsparteien": {
+        "value": [
+          "Müller GmbH",
+          "TechService AG"
+        ],
+        "quote": "Müller GmbH, TechService AG"
+      }
+    }
+  }
+}

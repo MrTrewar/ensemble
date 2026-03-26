@@ -2,12 +2,12 @@ from __future__ import annotations
 
 MODELS = [
     {
-        "name": "claude-sonnet-4-6",
+        "name": "claude-haiku-4-5",
         "provider": "anthropic",
-        "model_id": "claude-sonnet-4-6",
+        "model_id": "claude-haiku-4-5-20251001",
         "enabled": True,
-        "cost_input": 3.00,
-        "cost_output": 15.00,
+        "cost_input": 0.80,
+        "cost_output": 4.00,
     },
     {
         "name": "gemini-2.5-pro",
@@ -26,20 +26,28 @@ MODELS = [
         "cost_output": 0.60,
     },
     {
-        "name": "gemini-2.0-flash",
+        "name": "gemini-2.5-flash-lite",
         "provider": "google",
-        "model_id": "gemini-2.0-flash",
+        "model_id": "gemini-2.5-flash-lite",
         "enabled": True,
-        "cost_input": 0.10,
-        "cost_output": 0.40,
+        "cost_input": 0.075,
+        "cost_output": 0.30,
     },
     {
-        "name": "gemini-1.5-pro",
+        "name": "gemini-3-flash-preview",
         "provider": "google",
-        "model_id": "gemini-1.5-pro",
+        "model_id": "gemini-3-flash-preview",
         "enabled": True,
-        "cost_input": 1.25,
-        "cost_output": 5.00,
+        "cost_input": 0.15,
+        "cost_output": 0.60,
+    },
+    {
+        "name": "gemini-3.1-flash-lite-preview",
+        "provider": "google",
+        "model_id": "gemini-3.1-flash-lite-preview",
+        "enabled": True,
+        "cost_input": 0.075,
+        "cost_output": 0.30,
     },
 ]
 

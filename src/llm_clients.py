@@ -63,6 +63,11 @@ class BaseLLMClient(ABC):
         tokens_in: int,
         tokens_out: int,
     ) -> ModelResponse:
+        if isinstance(raw_json, list):
+            if raw_json and isinstance(raw_json[0], dict):
+                raw_json = raw_json[0]
+            else:
+                raise ValueError(f"Expected JSON object from {self.name}, got empty list")
         if not isinstance(raw_json, dict):
             raise ValueError(f"Expected JSON object from {self.name}, got {type(raw_json).__name__}")
         fields = {}
@@ -108,7 +113,14 @@ class AnthropicClient(BaseLLMClient):
             ],
         )
         elapsed_ms = int((time.monotonic() - start) * 1000)
-        raw_text = response.content[0].text
+        text_blocks = [block for block in response.content if block.type == "text"]
+        if not text_blocks:
+            raise ValueError(f"No text block in response from {self.name}")
+        raw_text = text_blocks[0].text.strip()
+        # Strip markdown code fences if Claude wrapped the JSON
+        if raw_text.startswith("```"):
+            lines = raw_text.splitlines()
+            raw_text = "\n".join(lines[1:-1] if lines[-1].strip() == "```" else lines[1:])
         try:
             raw_json = json.loads(raw_text)
         except json.JSONDecodeError as e:
