@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import argparse
 import asyncio
+import json
 import logging
+import sys
 import time
 
 from comparator import majority_vote
@@ -112,3 +115,50 @@ async def extract(
         ),
         raw_responses=raw,
     )
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="LLM Ensemble for Information Extraction"
+    )
+    parser.add_argument("--input", required=True, help="Path to input text file")
+    parser.add_argument("--schema", required=True, help="Path to schema JSON file")
+    parser.add_argument("--output", help="Path to output JSON file (default: stdout)")
+    parser.add_argument(
+        "--disable-model",
+        action="append",
+        default=[],
+        dest="disable_model",
+        help="Model name to disable (can be repeated)",
+    )
+    parser.add_argument("--verbose", action="store_true", help="Enable debug logging")
+
+    args = parser.parse_args()
+
+    logging.basicConfig(
+        level=logging.DEBUG if args.verbose else logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+
+    with open(args.input) as f:
+        text = f.read()
+
+    with open(args.schema) as f:
+        schema_data = json.load(f)
+
+    schema = ExtractionSchema(**schema_data)
+
+    result = asyncio.run(extract(text, schema, disabled_models=args.disable_model))
+
+    output_json = result.model_dump_json(indent=2)
+
+    if args.output:
+        with open(args.output, "w") as f:
+            f.write(output_json)
+        logger.info(f"Result written to {args.output}")
+    else:
+        print(output_json)
+
+
+if __name__ == "__main__":
+    main()

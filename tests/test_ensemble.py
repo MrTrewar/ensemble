@@ -84,3 +84,32 @@ class TestEnsembleExtract:
             result = await extract("text", SAMPLE_SCHEMA)
 
         assert result.meta.total_cost_usd == pytest.approx(0.003)
+
+
+import json
+import subprocess
+
+
+class TestCLI:
+    def test_cli_missing_args(self):
+        result = subprocess.run(
+            ["python", "__init__.py"],
+            capture_output=True,
+            text=True,
+            cwd="/Users/gerorawert/Documents/Github/ensemble",
+        )
+        assert result.returncode != 0
+
+    def test_cli_help(self):
+        result = subprocess.run(
+            ["python", "__init__.py", "--help"],
+            capture_output=True,
+            text=True,
+            cwd="/Users/gerorawert/Documents/Github/ensemble",
+        )
+        assert result.returncode == 0
+        assert "--input" in result.stdout
+        assert "--schema" in result.stdout
+        assert "--output" in result.stdout
+        assert "--disable-model" in result.stdout
+        assert "--verbose" in result.stdout
