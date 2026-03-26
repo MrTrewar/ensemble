@@ -1,0 +1,9 @@
+{
+  "fields": [
+    {"name": "firmenname", "type": "string", "description": "Name des Auftraggebers"},
+    {"name": "datum", "type": "date", "description": "Vertragsdatum"},
+    {"name": "betrag", "type": "number", "description": "Vertragswert in Euro"},
+    {"name": "laufzeit", "type": "string", "description": "Vertragslaufzeit"},
+    {"name": "vertragsparteien", "type": "array", "description": "Liste aller Vertragsparteien"}
+  ]
+}
