@@ -57,12 +57,14 @@ class BaseLLMClient(ABC):
 
     def _parse_response(
         self,
-        raw_json: dict,
+        raw_json: object,
         schema: ExtractionSchema,
         time_ms: int,
         tokens_in: int,
         tokens_out: int,
     ) -> ModelResponse:
+        if not isinstance(raw_json, dict):
+            raise ValueError(f"Expected JSON object from {self.name}, got {type(raw_json).__name__}")
         fields = {}
         for field_def in schema.fields:
             raw_field = raw_json.get(field_def.name)
@@ -84,10 +86,18 @@ class BaseLLMClient(ABC):
 
 
 class AnthropicClient(BaseLLMClient):
-    async def _call_api(self, text: str, schema: ExtractionSchema) -> ModelResponse:
-        import anthropic
+    def __init__(self, model_id: str, name: str, cost_input: float = 0, cost_output: float = 0):
+        super().__init__(model_id, name, cost_input, cost_output)
+        self._client = None  # lazy init
 
-        client = anthropic.AsyncAnthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+    async def _get_client(self):
+        if self._client is None:
+            import anthropic
+            self._client = anthropic.AsyncAnthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+        return self._client
+
+    async def _call_api(self, text: str, schema: ExtractionSchema) -> ModelResponse:
+        client = await self._get_client()
         prompt_text = build_prompt(schema)
         start = time.monotonic()
         response = await client.messages.create(
@@ -113,10 +123,20 @@ class AnthropicClient(BaseLLMClient):
 
 
 class GeminiClient(BaseLLMClient):
+    def __init__(self, model_id: str, name: str, cost_input: float = 0, cost_output: float = 0):
+        super().__init__(model_id, name, cost_input, cost_output)
+        self._client = None  # lazy init
+
+    async def _get_client(self):
+        if self._client is None:
+            from google import genai
+            self._client = genai.Client(api_key=os.environ.get("GOOGLE_API_KEY"))
+        return self._client
+
     async def _call_api(self, text: str, schema: ExtractionSchema) -> ModelResponse:
         from google import genai
 
-        client = genai.Client(api_key=os.environ.get("GOOGLE_API_KEY"))
+        client = await self._get_client()
         prompt_text = build_prompt(schema)
         start = time.monotonic()
         response = await client.aio.models.generate_content(

@@ -1,6 +1,5 @@
 import pytest
-import asyncio
-from unittest.mock import AsyncMock, patch, MagicMock
+from unittest.mock import AsyncMock, patch
 from models import ExtractionSchema, FieldDefinition, ModelFieldResult, ModelResponse
 
 SAMPLE_SCHEMA = ExtractionSchema(
@@ -43,19 +42,19 @@ class TestRetryLogic:
         client._call_api = AsyncMock(
             side_effect=[TimeoutError("timeout"), mock_response]
         )
-        with patch("asyncio.sleep", new_callable=AsyncMock):
+        with patch("llm_clients.asyncio.sleep", new_callable=AsyncMock):
             result = await client.extract("some text", SAMPLE_SCHEMA)
         assert result.fields["name"].value == "Test"
         assert client._call_api.call_count == 2
 
     @pytest.mark.asyncio
     async def test_all_retries_exhausted(self):
-        from llm_clients import AnthropicClient
+        from llm_clients import AnthropicClient, AuthenticationError, ModelError
 
         client = AnthropicClient(model_id="claude-sonnet-4-6", name="test")
         client._call_api = AsyncMock(side_effect=TimeoutError("timeout"))
-        with patch("asyncio.sleep", new_callable=AsyncMock):
-            with pytest.raises(Exception, match="failed after 3 attempts"):
+        with patch("llm_clients.asyncio.sleep", new_callable=AsyncMock):
+            with pytest.raises(ModelError, match="failed after 3 attempts"):
                 await client.extract("some text", SAMPLE_SCHEMA)
         assert client._call_api.call_count == 3
 
@@ -68,3 +67,24 @@ class TestRetryLogic:
         with pytest.raises(AuthenticationError):
             await client.extract("some text", SAMPLE_SCHEMA)
         assert client._call_api.call_count == 1
+
+    @pytest.mark.asyncio
+    async def test_retry_on_value_error(self):
+        from llm_clients import AnthropicClient
+
+        client = AnthropicClient(model_id="claude-sonnet-4-6", name="test")
+        mock_response = ModelResponse(
+            model_name="test",
+            fields={"name": ModelFieldResult(value="Test", quote="q")},
+            time_ms=100,
+            tokens_in=10,
+            tokens_out=5,
+            cost_usd=0.001,
+        )
+        client._call_api = AsyncMock(
+            side_effect=[ValueError("bad json"), mock_response]
+        )
+        with patch("llm_clients.asyncio.sleep", new_callable=AsyncMock):
+            result = await client.extract("some text", SAMPLE_SCHEMA)
+        assert result.fields["name"].value == "Test"
+        assert client._call_api.call_count == 2
