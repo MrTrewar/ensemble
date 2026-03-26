@@ -62,3 +62,7 @@ class TestReviewSession:
         doc_b = make_doc("b", {"x": "2"})  # no decision
         session = ReviewSession([doc_a, doc_b])
         assert session.is_complete is False
+
+    def test_empty_documents_raises_value_error(self):
+        with pytest.raises(ValueError, match="at least one document"):
+            ReviewSession([])

@@ -24,6 +24,8 @@ class DocumentReview:
 
 class ReviewSession:
     def __init__(self, documents: list[DocumentReview]):
+        if not documents:
+            raise ValueError("ReviewSession requires at least one document")
         self.documents = documents
         self.current_index = 0
 
