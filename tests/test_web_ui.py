@@ -76,5 +76,18 @@ class TestWebUI:
         resp = client.get("/export?orientation=rows")
         assert resp.status_code == 200
         assert "spreadsheetml" in resp.content_type
+        assert "attachment" in resp.headers.get("Content-Disposition", "")
         wb = load_workbook(io.BytesIO(resp.data))
         assert wb.active is not None
+
+    def test_index_shows_warning_when_session_incomplete(self, client):
+        resp = client.get("/")
+        assert b"nicht alle felder entschieden" in resp.data.lower() or b"Nicht alle" in resp.data
+
+    def test_index_no_warning_when_session_complete(self, client):
+        # Decide all fields for all documents
+        for doc in web_ui._session.documents:
+            for field_name in doc.field_names():
+                doc.decisions[field_name] = __import__('review_models').FieldDecision(value="x", source="model-a")
+        resp = client.get("/")
+        assert b"Nicht alle Felder" not in resp.data

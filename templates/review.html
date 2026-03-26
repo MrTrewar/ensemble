@@ -17,7 +17,6 @@
     .badge-gray { background: #aaa; }
     .decided-indicator { color: #5cb85c; font-size: 0.9em; }
     .vote-option { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; margin: 0.3rem 0; }
-    .quote { font-size: 0.82em; color: #666; font-style: italic; }
     .custom-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.3rem; }
     input[type="text"] { padding: 0.2rem 0.4rem; width: 220px; border: 1px solid #ccc; border-radius: 3px; }
     button[type="submit"] { margin-top: 0.6rem; padding: 0.3rem 0.8rem; cursor: pointer; }
@@ -48,14 +47,11 @@
       <input type="hidden" name="field_name" value="{{ field_name }}">
       {% for model_name, vote in field_result.votes.items() %}
       <div class="vote-option">
-        <label>
+        <label {% if vote.quote %}title="{{ vote.quote }}"{% endif %}>
           <input type="radio" name="source" value="{{ model_name }}"
             {% if decision and decision.source == model_name %}checked{% endif %}>
           <strong>{{ model_name }}:</strong> {{ vote.value }}
         </label>
-        {% if vote.quote %}
-        <span class="quote">&bdquo;{{ vote.quote[:100] }}{% if vote.quote | length > 100 %}&hellip;{% endif %}&ldquo;</span>
-        {% endif %}
       </div>
       {% endfor %}
       <div class="custom-row">

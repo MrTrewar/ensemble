@@ -14,6 +14,12 @@ _output_path: str = "export.xlsx"
 _orientation: str = "rows"
 
 
+def _get_session() -> ReviewSession:
+    if _session is None:
+        raise RuntimeError("ReviewSession not initialized. Call run() first.")
+    return _session
+
+
 def run(
     session: ReviewSession,
     output_path: str = "export.xlsx",
@@ -29,43 +35,45 @@ def run(
 
 @app.route("/")
 def index():
-    doc = _session.current
+    sess = _get_session()
+    doc = sess.current
     return render_template(
         "review.html",
         doc=doc,
-        doc_index=_session.current_index + 1,
-        total_docs=len(_session.documents),
+        doc_index=sess.current_index + 1,
+        total_docs=len(sess.documents),
         decided=len(doc.decisions),
         total_fields=len(doc.field_names()),
-        is_first=_session.current_index == 0,
-        is_last=_session.current_index == len(_session.documents) - 1,
-        session_complete=_session.is_complete,
+        is_first=sess.current_index == 0,
+        is_last=sess.current_index == len(sess.documents) - 1,
+        session_complete=sess.is_complete,
         orientation=_orientation,
     )
 
 
 @app.route("/decide", methods=["POST"])
 def decide():
+    sess = _get_session()
     field_name = request.form["field_name"]
     source = request.form["source"]
     if source == "custom":
         value = request.form.get("custom_value", "")
     else:
-        vote = _session.current.result.result[field_name].votes.get(source)
+        vote = sess.current.result.result[field_name].votes.get(source)
         value = vote.value if vote else None
-    _session.current.decisions[field_name] = FieldDecision(value=value, source=source)
+    sess.current.decisions[field_name] = FieldDecision(value=value, source=source)
     return redirect(url_for("index"))
 
 
 @app.route("/next")
 def next_doc():
-    _session.go_next()
+    _get_session().go_next()
     return redirect(url_for("index"))
 
 
 @app.route("/prev")
 def prev_doc():
-    _session.go_prev()
+    _get_session().go_prev()
     return redirect(url_for("index"))
 
 
@@ -73,7 +81,7 @@ def prev_doc():
 def export():
     orientation = request.args.get("orientation", _orientation)
     from excel_export import export_to_bytes
-    data = export_to_bytes(_session.documents, orientation=orientation)
+    data = export_to_bytes(_get_session().documents, orientation=orientation)
     return send_file(
         io.BytesIO(data),
         as_attachment=True,
